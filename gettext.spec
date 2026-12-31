@@ -332,7 +332,7 @@ CXXFLAGS="%{optflags} -fuse-ld=bfd" \
 	--disable-static \
 	--disable-rpath \
 	--enable-shared \
-	--with-included-gettext \
+	--with-included-libintl \
 	--without-included-regex \
 	--without-included-glib \
 	--with-included-libcroco \
