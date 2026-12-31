@@ -48,7 +48,7 @@
 Summary:	GNU libraries and utilities for producing multi-lingual messages
 Name:		gettext
 Version:	1.0
-Release:	1
+Release:	2
 License:	GPLv3+ and LGPLv2+
 Group:		System/Internationalization
 Url:		https://www.gnu.org/software/gettext/
@@ -379,6 +379,13 @@ rm -rf %{buildroot}%{_prefix}/lib/gettext
 rm -rf %{buildroot}%{_prefix}/lib/GNU.Gettext.dll
 %endif
 %make_install -C build LIBTOOL=slibtool
+
+# gettext 1.0 installs AM_ICONV and the other autoconf macros under
+# %{_datadir}/gettext/m4. aclocal only searches %{_datadir}/aclocal.
+mkdir -p %{buildroot}%{_datadir}/aclocal
+for m in %{buildroot}%{_datadir}/gettext/m4/*.m4; do
+	ln -sfn ../gettext/m4/${m##*/} %{buildroot}%{_datadir}/aclocal/${m##*/}
+done
 
 # remove unwanted files
 rm -f %{buildroot}%{_includedir}/libintl.h \
