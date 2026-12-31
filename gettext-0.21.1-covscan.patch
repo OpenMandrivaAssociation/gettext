@@ -1,8 +1,7 @@
-diff --git a/gettext-tools/src/msgl-cat.c b/gettext-tools/src/msgl-cat.c
-index 965cc8c..38c7ca1 100644
---- a/gettext-tools/src/msgl-cat.c
-+++ b/gettext-tools/src/msgl-cat.c
-@@ -307,6 +307,7 @@ catenate_msgdomain_list (string_list_ty *file_list,
+diff -ruN a/gettext-tools/src/msgl-cat.c b/gettext-tools/src/msgl-cat.c
+--- a/gettext-tools/src/msgl-cat.c	2026-12-31 02:37:38.901499775 +0100
++++ b/gettext-tools/src/msgl-cat.c	2026-12-31 02:37:38.987563223 +0100
+@@ -292,6 +292,7 @@
                                     mp->msgid);
                        multiline_error (xstrdup (""),
                                         xasprintf ("%s\n", errormsg));
@@ -10,11 +9,10 @@ index 965cc8c..38c7ca1 100644
                      }
                  }
                else
-diff --git a/gettext-tools/src/x-csharp.c b/gettext-tools/src/x-csharp.c
-index 13d4a53..669db2f 100644
---- a/gettext-tools/src/x-csharp.c
-+++ b/gettext-tools/src/x-csharp.c
-@@ -561,6 +561,7 @@ comment_line_end (size_t chars_to_remove)
+diff -ruN a/gettext-tools/src/x-csharp.c b/gettext-tools/src/x-csharp.c
+--- a/gettext-tools/src/x-csharp.c	2026-12-31 02:37:38.915207620 +0100
++++ b/gettext-tools/src/x-csharp.c	2026-12-31 02:37:38.987974759 +0100
+@@ -563,6 +563,7 @@
    buffer[buflen] = '\0';
    savable_comment_add (buffer);
    lexical_context = lc_outside;
@@ -22,11 +20,10 @@ index 13d4a53..669db2f 100644
  }
  
  
-diff --git a/gettext-tools/src/x-java.c b/gettext-tools/src/x-java.c
-index e89ab95..6c1b4a7 100644
---- a/gettext-tools/src/x-java.c
-+++ b/gettext-tools/src/x-java.c
-@@ -461,6 +461,7 @@ comment_line_end (size_t chars_to_remove)
+diff -ruN a/gettext-tools/src/x-java.c b/gettext-tools/src/x-java.c
+--- a/gettext-tools/src/x-java.c	2026-12-31 02:37:38.928854494 +0100
++++ b/gettext-tools/src/x-java.c	2026-12-31 02:37:38.988195081 +0100
+@@ -462,6 +462,7 @@
      --buflen;
    buffer[buflen] = '\0';
    savable_comment_add (buffer);
@@ -34,20 +31,19 @@ index e89ab95..6c1b4a7 100644
  }
  
  
-diff --git a/gettext-tools/src/x-rst.c b/gettext-tools/src/x-rst.c
-index cde1ee6..82f645f 100644
---- a/gettext-tools/src/x-rst.c
-+++ b/gettext-tools/src/x-rst.c
-@@ -651,6 +651,8 @@ extract_rsj (FILE *f,
-           else
-             goto invalid_rsj;
+diff -ruN a/gettext-tools/src/x-rst.c b/gettext-tools/src/x-rst.c
+--- a/gettext-tools/src/x-rst.c	2026-12-31 02:37:38.942718681 +0100
++++ b/gettext-tools/src/x-rst.c	2026-12-31 02:37:38.988743888 +0100
+@@ -638,6 +638,8 @@
+             else
+               goto invalid_rsj;
  
-+          free (s1);
++            free (s1);
 +
-           /* Parse a comma.  */
-           c = phase2_getc ();
-           if (c == '}')
-@@ -667,6 +669,7 @@ extract_rsj (FILE *f,
+             /* Parse a comma.  */
+             c = phase2_getc ();
+             if (c == '}')
+@@ -655,6 +657,7 @@
  
    fp = NULL;
    real_file_name = NULL;
@@ -55,16 +51,14 @@ index cde1ee6..82f645f 100644
    logical_file_name = NULL;
    line_number = 0;
  
-diff --git a/gettext-tools/src/xg-arglist-callshape.c b/gettext-tools/src/xg-arglist-callshape.c
-index 06b7076..2189aac 100644
---- a/gettext-tools/src/xg-arglist-callshape.c
-+++ b/gettext-tools/src/xg-arglist-callshape.c
-@@ -118,6 +118,7 @@ split_keywordspec (const char *spec,
-                   memcpy (xcomment, xcomment_start, xcomment_len);
+diff -ruN a/gettext-tools/src/xg-arglist-callshape.c b/gettext-tools/src/xg-arglist-callshape.c
+--- a/gettext-tools/src/xg-arglist-callshape.c	2026-12-31 02:37:38.956680589 +0100
++++ b/gettext-tools/src/xg-arglist-callshape.c	2026-12-31 02:37:38.988923061 +0100
+@@ -112,6 +112,7 @@
                    xcomment[xcomment_len] = '\0';
+ 
                    string_list_append (&xcomments, xcomment);
 +                  free (xcomment);
                  }
                else
                  break;
-

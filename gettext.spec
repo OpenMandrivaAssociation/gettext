@@ -47,12 +47,12 @@
 
 Summary:	GNU libraries and utilities for producing multi-lingual messages
 Name:		gettext
-Version:	0.24
-Release:	2
+Version:	1.0
+Release:	1
 License:	GPLv3+ and LGPLv2+
 Group:		System/Internationalization
 Url:		https://www.gnu.org/software/gettext/
-Source0:	http://ftp.gnu.org/pub/gnu/%{name}/%{name}-%{version}.tar.lz
+Source0:	https://ftp.gnu.org/pub/gnu/gettext/%{name}-%{version}.tar.xz
 Source2:	po-mode-init.el
 Source100:	%{name}.rpmlintrc
 Patch1:		gettext-0.20.1-unescaped-left-brace.patch
@@ -63,7 +63,7 @@ Patch2:		0001-Backport-libcroco-upstream-merge-request-parser-limi.patch
 #Patch4:		https://gitlab.archlinux.org/archlinux/packaging/packages/gettext/-/raw/main/gettext-0.22-disable-libtextstyle.patch
 
 # (tpg) Fedora patches
-Patch5:		https://src.fedoraproject.org/rpms/gettext/raw/rawhide/f/gettext-0.21.1-covscan.patch
+Patch5:		gettext-0.21.1-covscan.patch
 
 BuildRequires:	autoconf
 BuildRequires:	automake
@@ -73,7 +73,6 @@ BuildRequires:	wget
 BuildRequires:	bison
 BuildRequires:	chrpath
 BuildRequires:	flex
-BuildRequires:	lzip
 BuildRequires:	texinfo
 BuildRequires:	pkgconfig(libacl)
 BuildRequires:	gomp-devel
@@ -109,9 +108,6 @@ BuildRequires:	jdk-current
 %endif
 Requires:	%{name}-base = %{EVRD}
 Requires:	%{libgettextmisc} = %{EVRD}
-%if %{with emacs}
-BuildRequires:	emacs
-%endif
 
 %description
 The GNU gettext package provides a set of tools and documentation for producing
@@ -313,7 +309,14 @@ export CONFIGURE_TOP=$(pwd)
 %if %{with compat32}
 mkdir build32
 cd build32
-%configure32 --without-included-glib --without-included-libxml
+# Native cc is clang, and the 32-bit configure macro does not force gcc.
+# Clang mishandles -m32, so this build must use gcc.
+export CC=gcc
+export CXX=g++
+CC=gcc CXX=g++ \
+%configure32 --without-emacs --without-included-glib --without-included-libxml
+unset CC
+unset CXX
 cd ..
 %endif
 
@@ -334,6 +337,7 @@ CXXFLAGS="%{optflags} -fuse-ld=bfd" \
 	--without-included-glib \
 	--with-included-libcroco \
 	--enable-openmp \
+	--without-emacs \
 %if %{with csharp}
 	--enable-csharp=mono \
 %else
@@ -355,6 +359,7 @@ CXXFLAGS="%{optflags} -fuse-ld=bfd" \
 #find . -name stdlib.in.h |xargs sed -i -e 's,@INCLUDE_NEXT@ @NEXT_STDLIB_H@,include "/usr/include/stdlib.h",'
 
 %if %{with compat32}
+CC=gcc CXX=g++ \
 %make_build -C build32 LIBTOOL=slibtool
 %endif
 
@@ -383,6 +388,11 @@ rm -rf %{buildroot}%{_libdir}/*.a %{buildroot}%{_prefix}/lib/*.a
 
 %if %{with emacs}
 install -D -m 644 %{SOURCE2} %{buildroot}%{_sysconfdir}/emacs/site-start.d/%{name}.el
+install -d %{buildroot}%{_datadir}/emacs/site-lisp
+install -m 644 gettext-tools/emacs/po-mode.el \
+	gettext-tools/emacs/po-compat.el \
+	gettext-tools/emacs/start-po.el \
+	%{buildroot}%{_datadir}/emacs/site-lisp/
 %endif
 
 # remove non-standard lc directories
@@ -441,6 +451,8 @@ EOF
 %{_bindir}/msg*
 %{_bindir}/recode-sr-latin
 %{_bindir}/xgettext
+%{_bindir}/po-fetch
+%{_bindir}/spit
 %dir %{_datadir}/gettext
 %{_datadir}/gettext/disclaim-translations.txt
 %{_datadir}/gettext/schema
@@ -464,14 +476,20 @@ EOF
 %doc %{_mandir}/man1/msg*
 %doc %{_mandir}/man1/xgettext.*
 %doc %{_mandir}/man1/recode-sr-latin.*
+%doc %{_mandir}/man1/po-fetch.*
+%doc %{_mandir}/man1/spit.*
 
 %files base -f %{name}.lang
 %doc gettext-runtime/man/*.1.html
 %doc gettext-runtime/intl/COPYING*
 %{_bindir}/gettext
 %{_bindir}/ngettext
+%{_bindir}/printf_gettext
+%{_bindir}/printf_ngettext
 %doc %{_mandir}/man1/gettext*
 %doc %{_mandir}/man1/ngettext*
+%doc %{_mandir}/man1/printf_gettext.*
+%doc %{_mandir}/man1/printf_ngettext.*
 
 %if %{with emacs}
 %files emacs
@@ -501,6 +519,7 @@ EOF
 %{_datadir}/%{name}/config.rpath
 %{_datadir}/%{name}/*.h
 %{_datadir}/%{name}/po
+%{_datadir}/%{name}/m4
 %{_datadir}/aclocal/*
 %{_includedir}/*
 %exclude %{_includedir}/textstyle.h
